@@ -13,16 +13,23 @@ npm run dev
 
 Set `MONGODB_URI` in `.env` to your MongoDB Atlas connection string. `SEED_DEMO=true` creates the demo accounts and starter marketplace data on an empty database.
 
-## Deploy to Vercel
+## Deploy to Render
 
-Create a separate Vercel project with the `backend` folder as its root directory. Add these environment variables in Vercel:
+Create a Render Web Service from this repository with:
 
-- `MONGODB_URI`: your MongoDB Atlas connection string
+- Root directory: `backend`
+- Build command: `npm install`
+- Start command: `npm start`
+- Health check path: `/api/health`
+
+Add these environment variables in Render:
+
+- `MONGODB_URI`: your MongoDB Atlas connection string; make sure Atlas allows Render's connections
 - `JWT_SECRET`: a long, random production secret
-- `CLIENT_ORIGIN`: the deployed frontend URL
+- `FRONTEND_URL`: the deployed Netlify URL, without a path
 - `SEED_DEMO`: `true` for the first deployment, then `false` after the demo data is seeded
 
-The Vercel function is exposed under `/api`, and the health endpoint is `/api/health`.
+Render provides `PORT` automatically. The API root is `/api`, and the health endpoint is `/api/health`.
 
 API root: `http://localhost:5000/api`
 
@@ -32,10 +39,4 @@ Demo accounts: `admin@ecomart.in / Admin@123`, `seller@ecomart.in / Seller@123`,
 
 Authentication uses `Authorization: Bearer <token>`. Role names are `ADMIN`, `SELLER`, `BUYER`, `TRANSPORT_MANAGER`, and `TRANSPORT_DRIVER`.
 
-## Railway settings
-
-- Root Directory: `backend`
-- Start Command: `npm start`
-- Required variables: `PORT` (Railway provides this), `MONGODB_URI`, `JWT_SECRET`, `FRONTEND_URL`, and `SEED_DEMO`
-
-Set `FRONTEND_URL` to the Netlify site URL, for example `https://your-site.netlify.app`. Localhost origins on ports 5173 and 4173 remain enabled.
+Localhost origins on ports 5173 and 4173 remain enabled for development. Set Netlify's `VITE_API_URL` to the complete Render URL ending in `/api`, for example `https://your-backend.onrender.com/api`, then trigger a new Netlify deploy because Vite embeds this value at build time.
